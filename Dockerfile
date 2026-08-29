@@ -21,15 +21,19 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt
 
-# Copy application files - only copy what exists
+# Copy application core files (required)
 COPY manage.py /app/
 COPY run_server.py /app/
 COPY entrypoint.sh /app/
 
-# Copy directories if they exist
-# Using wildcard pattern to safely copy only if directories exist
-COPY dalal_project/ /app/dalal_project/ 2>/dev/null || true
-COPY properties/ /app/properties/ 2>/dev/null || true
+# Make entrypoint executable
+RUN chmod +x /app/entrypoint.sh
+
+# Copy application code
+COPY dalal_project/ /app/dalal_project/
+COPY properties/ /app/properties/
+
+# Copy optional directories if they exist
 COPY templates/ /app/templates/ 2>/dev/null || true
 COPY static/ /app/static/ 2>/dev/null || true
 
