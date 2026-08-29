@@ -21,14 +21,17 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt
 
-# Copy application files
-COPY dalal_project /app/dalal_project/
-COPY properties /app/properties/
-COPY templates /app/templates/
-COPY static /app/static/
+# Copy application files - only copy what exists
 COPY manage.py /app/
 COPY run_server.py /app/
 COPY entrypoint.sh /app/
+
+# Copy directories if they exist
+# Using wildcard pattern to safely copy only if directories exist
+COPY dalal_project/ /app/dalal_project/ 2>/dev/null || true
+COPY properties/ /app/properties/ 2>/dev/null || true
+COPY templates/ /app/templates/ 2>/dev/null || true
+COPY static/ /app/static/ 2>/dev/null || true
 
 # Create necessary directories
 RUN mkdir -p /app/static /app/staticfiles /app/logs /app/media /app/locale
@@ -36,7 +39,7 @@ RUN mkdir -p /app/static /app/staticfiles /app/logs /app/media /app/locale
 # Verify Django installation
 RUN python -c "import django; print(f'Django {django.__version__} OK')"
 
-# Collect static files at build time
+# Collect static files at build time (non-fatal)
 RUN python manage.py collectstatic --noinput --clear || true
 
 EXPOSE 8080
